@@ -1,19 +1,18 @@
 package com.rrdz.tvtracker.service;
 
-import com.rrdz.tvtracker.model.ShowStatus;
-import com.rrdz.tvtracker.repository.ShowRepository;
-import com.rrdz.tvtracker.repository.UserRepository;
-import com.rrdz.tvtracker.repository.UserShowRepository;
-
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.stereotype.Service;
 
 import com.rrdz.tvtracker.dto.UserShowDto;
 import com.rrdz.tvtracker.entity.Show;
 import com.rrdz.tvtracker.entity.User;
 import com.rrdz.tvtracker.entity.UserShow;
+import com.rrdz.tvtracker.model.ShowStatus;
+import com.rrdz.tvtracker.repository.ShowRepository;
+import com.rrdz.tvtracker.repository.UserRepository;
+import com.rrdz.tvtracker.repository.UserShowRepository;
 
 @Service
 public class UserShowService {
@@ -160,5 +159,19 @@ public class UserShowService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Show is not in user's My Shows"));
+    }
+
+    public UserShowDto findUserShowDtoByUserIdAndShowId(Long userId, Long showId) {
+        UserShow userShow = getRequiredUserShow(userId, showId);
+        return new UserShowDto(userShow);
+    }
+
+    public UserShowDto updateUserShow(UserShowDto userShow, long userId ) {
+        UserShow userShowEntity = getRequiredUserShow(userId, userShow.getShow().getId());
+        userShowEntity.setFavorite(userShow.isFavorite());
+        userShowEntity.setRating(userShow.getRating());
+        userShowEntity.setStatus(userShow.getStatus());
+        userShowRepository.save(userShowEntity);
+       return findUserShowDtoByUserIdAndShowId(userId, userShow.getShow().getId());
     }
 }

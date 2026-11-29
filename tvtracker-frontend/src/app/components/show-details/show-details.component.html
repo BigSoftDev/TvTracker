@@ -1,0 +1,22 @@
+@if (show) {
+  <user-show-form
+    [userShow]="show"
+    (save)="saveUserShow($event)"
+  ></user-show-form>
+}
+@for (entry of episodes | keyvalue: reverseNumericOrder; track entry.key) {
+  <div>
+    <h3>
+      Season {{ entry.key }}
+      <button
+        type="button"
+        (click)="markSeasonAsWatched(Number(entry.key), entry.value)">
+        Mark season watched
+      </button>
+    </h3>
+    <episode-index
+      [dtos]="entry.value"
+      [actions]="actions">
+    </episode-index>
+  </div>
+}

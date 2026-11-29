@@ -1,6 +1,7 @@
 package com.rrdz.tvtracker.dto;
 
 import com.rrdz.tvtracker.entity.Show;
+import com.rrdz.tvtracker.entity.UserShow;
 import com.rrdz.tvtracker.model.ShowStatus;
 
 
@@ -11,6 +12,9 @@ public class UserShowDto {
     private boolean favorite;
     private Integer rating;
     private ShowStatus status;
+
+    public UserShowDto() {
+    }
 
     public UserShowDto(
             Show show,
@@ -24,6 +28,14 @@ public class UserShowDto {
         this.favorite = favorite;
         this.rating = rating;
         this.status = status;
+    }
+
+    public UserShowDto(UserShow userShow) {
+        this.show = userShow.getShow();
+        this.userShowId = userShow.getId();
+        this.favorite = userShow.isFavorite();
+        this.rating = userShow.getRating();
+        this.status = userShow.getStatus();
     }
 
     public Show getShow() {

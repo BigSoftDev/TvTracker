@@ -1,0 +1,31 @@
+<div class="tile">
+  <div class="title-container">
+    <span>{{ userEpisode()?.episode?.episodeNumber }}</span>  
+    <span>{{ userEpisode()?.episode?.airDate }}</span>
+  </div>
+  <img
+    [src]="userEpisode()?.episode?.imgLink || ''"
+    [alt]="userEpisode()?.episode?.name || ''"
+  />
+
+  <div class="title">
+    {{ userEpisode()?.episode?.name }}
+  </div>
+
+  @if (userEpisode()?.episode?.description; as description) {
+    <details class="description">
+      <summary>Description</summary>
+      <p>{{ description }}</p>
+    </details>
+  }
+<div>
+<div class="btn-div">
+  @for (action of actions(); track action.label) {
+    @if (!action.visible || action.visible(userEpisode()!)) {
+      <button mat-button (click)="action.execute(userEpisode()!)">
+        {{ action.label }}
+      </button>
+    }
+  }
+</div>
+</div>

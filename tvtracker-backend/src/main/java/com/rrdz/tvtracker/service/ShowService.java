@@ -2,6 +2,8 @@ package com.rrdz.tvtracker.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.rrdz.tvtracker.dto.UserShowDto;
@@ -21,8 +23,12 @@ public class ShowService {
         return showRepository.findAll();
     }
 
-    public List<UserShowDto> getAllShowsForUser(Long userId) {
-        return showRepository.findAllShowsForUser(userId);
+    public Page<UserShowDto> getAllShowsForUser(
+            Long userId,
+            String search,
+            Pageable pageable) {
+        String normalizedSearch = search == null ? "" : search.trim();
+        return showRepository.findAllShowsForUser(userId, normalizedSearch, pageable);
     }
     
 }

@@ -4,14 +4,15 @@ import { ShowIndexComponent } from '../show-index/show-index.component';
 import { UserService } from '../../service/user.service';
 import { UserShowService } from '../../service/userShow.service';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { switchMap, of } from 'rxjs';
+import { combineLatest, of, switchMap } from 'rxjs';
 import { ShowAction } from '../../models/showAction';
 import { UserShowDto } from '../../models/userShowDto';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'new-shows',
   standalone: true,
-  imports: [ShowIndexComponent],
+  imports: [FormsModule, ShowIndexComponent],
   templateUrl: './new-shows.component.html',
   styleUrl: './new-shows.component.scss'
 })
@@ -24,6 +25,11 @@ export class NewShowsComponent {
   user = this.userService.currentUser;
 
   userShows = signal<UserShowDto[]>([]);
+  query = signal({ page: 0, search: '' });
+  searchText = '';
+  pageSize = 20;
+  totalPages = signal(0);
+  totalElements = signal(0);
 
   showActions: ShowAction[] = [
     {
@@ -39,17 +45,54 @@ export class NewShowsComponent {
   ];
 
   constructor() {
-    toObservable(this.user)
+    combineLatest([
+      toObservable(this.user),
+      toObservable(this.query)
+    ])
       .pipe(
-        switchMap(user =>
+        switchMap(([user, query]) =>
           user
-            ? this.showService.getAllShowsByUserId(user.id)
-            : of([])
+            ? this.showService.getAllShowsByUserId(
+                user.id,
+                query.page,
+                this.pageSize,
+                query.search
+              )
+            : of({
+                content: [],
+                totalPages: 0,
+                totalElements: 0,
+                size: this.pageSize,
+                number: 0,
+                first: true,
+                last: true
+              })
         )
       )
-      .subscribe(shows => {
-        this.userShows.set(shows);
+      .subscribe(result => {
+        this.userShows.set(result.content);
+        this.totalPages.set(result.totalPages);
+        this.totalElements.set(result.totalElements);
       });
+  }
+
+  searchShows() {
+    this.query.update(() => ({
+      page: 0,
+      search: this.searchText.trim()
+    }));
+  }
+
+  previousPage() {
+    if (this.query().page > 0) {
+      this.query.update(query => ({ ...query, page: query.page - 1 }));
+    }
+  }
+
+  nextPage() {
+    if (this.query().page + 1 < this.totalPages()) {
+      this.query.update(query => ({ ...query, page: query.page + 1 }));
+    }
   }
 
   isShowFollowed(show: UserShowDto) {

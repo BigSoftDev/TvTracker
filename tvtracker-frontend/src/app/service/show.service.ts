@@ -4,6 +4,16 @@ import { Observable } from 'rxjs';
 import { Show } from '../models/show';
 import { UserShowDto } from '../models/userShowDto';
 
+export interface PageResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+  first: boolean;
+  last: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -17,7 +27,15 @@ export class ShowService {
     return this.http.get<Show[]>(`${this.baseUrl}/allShows`);
   }
 
-  getAllShowsByUserId(userId: number): Observable<UserShowDto[]> {
-    return this.http.get<UserShowDto[]>(`${this.baseUrl}/allShowsByUser/${userId}`);
+  getAllShowsByUserId(
+    userId: number,
+    page = 0,
+    size = 20,
+    search = ''
+  ): Observable<PageResponse<UserShowDto>> {
+    return this.http.get<PageResponse<UserShowDto>>(
+      `${this.baseUrl}/allShowsByUser/${userId}`,
+      { params: { page, size, search } }
+    );
   }
 }

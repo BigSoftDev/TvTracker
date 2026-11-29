@@ -1,5 +1,30 @@
 <h2>All Shows</h2>
+<form class="show-search" (ngSubmit)="searchShows()">
+  <label for="show-search-input">Search shows</label>
+  <input
+    id="show-search-input"
+    type="search"
+    name="search"
+    [(ngModel)]="searchText"
+    placeholder="Enter a show name">
+  <button type="submit">Search</button>
+</form>
 <show-index
 [dtos]="userShows()"
 [actions]="showActions"
 ></show-index>
+<nav class="pagination" aria-label="Show pages">
+  <button type="button" (click)="previousPage()" [disabled]="query().page === 0">
+    Previous
+  </button>
+  <span>
+    Page {{ totalPages() === 0 ? 0 : query().page + 1 }} of {{ totalPages() }}
+    ({{ totalElements() }} shows)
+  </span>
+  <button
+    type="button"
+    (click)="nextPage()"
+    [disabled]="query().page + 1 >= totalPages()">
+    Next
+  </button>
+</nav>
