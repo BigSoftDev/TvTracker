@@ -53,4 +53,20 @@ export class EpisodeService {
       }
     );
   }
+
+  markSeasonWatched(
+    showId: number,
+    seasonNumber: number,
+    userId: number
+  ): Observable<void> {
+    return this.http.post<void>(
+      `${this.baseUrl}/show/${showId}/season/${seasonNumber}/watched`,
+      null,
+      {
+        params: {
+          userId
+        }
+      }
+    );
+  }
 }

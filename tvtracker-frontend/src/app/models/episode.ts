@@ -9,4 +9,5 @@ export interface Episode {
   name: string;
   airDate: string;
   createdAt: string;
+  description: string;
 }

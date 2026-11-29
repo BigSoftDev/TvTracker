@@ -9,3 +9,22 @@
 .tile img{
   width: 100%;
 }
+
+.title-container {
+  display: flex;
+  justify-content: space-between; /* space between items */
+}
+
+.description {
+  margin: 0.75rem 0;
+  text-align: left;
+}
+
+.description summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.description p {
+  margin: 0.5rem 0 0;
+}

@@ -13,6 +13,6 @@ export class TvdbService {
   constructor(private http: HttpClient) {}
 
   getTopShows(): Observable<Show[]> {
-    return this.http.get<Show[]>(`${this.baseUrl}/top-shows`);
+    return this.http.get<Show[]>(`${this.baseUrl}/all-shows`);
   }
 }

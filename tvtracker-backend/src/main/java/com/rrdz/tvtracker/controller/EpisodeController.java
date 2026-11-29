@@ -29,7 +29,8 @@ public class EpisodeController {
             @PathVariable Long showId,
             @RequestParam Long userId) {
 
-        return episodeService.getEpisodesByShowAndUser(showId, userId);
+        List<UserEpisodeDto> episodes = episodeService.getEpisodesByShowAndUser(showId, userId);
+        return episodes;
     }
 
     @PostMapping("/{episodeId}/watched")
@@ -47,6 +48,16 @@ public class EpisodeController {
             @RequestParam Long userId) {
 
         episodeService.markUnwatched(episodeId, userId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/show/{showId}/season/{seasonNumber}/watched")
+    public ResponseEntity<Void> markSeasonWatched(
+            @PathVariable Long showId,
+            @PathVariable Integer seasonNumber,
+            @RequestParam Long userId) {
+
+        episodeService.markSeasonWatched(showId, seasonNumber, userId);
         return ResponseEntity.ok().build();
     }
 }

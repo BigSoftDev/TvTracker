@@ -2,7 +2,6 @@ package com.rrdz.tvtracker.entity;
 
 import java.time.LocalDateTime;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -22,6 +21,9 @@ public class WatchedEpisode {
     private Long episodeId;
 
     private LocalDateTime watchedAt;
+
+    public WatchedEpisode() {
+    }
 
     public WatchedEpisode(Long episodeId2, Long userId2) {
         this.episodeId = episodeId2;

@@ -14,6 +14,10 @@ public interface EpisodeRepository extends JpaRepository<Episode, Long> {
 
     List<Episode> findByShow(Show show);
 
+    List<Episode> findByShow_IdAndSeasonNumberOrderByEpisodeNumberAsc(
+            Long showId,
+            Integer seasonNumber);
+
     boolean existsByShowId(Long showId);
 
     List<Episode> findByAirDateBetween(LocalDate start, LocalDate end);

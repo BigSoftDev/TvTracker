@@ -23,4 +23,9 @@ public class TvdbController {
     public List<Show> fetchTopShows() {
         return tvdbService.fetchAndSaveTopShows();
     }
+
+    @GetMapping("/all-shows")
+    public List<Show> fetchAllShows() {
+        return tvdbService.fetchAndSaveAllShows();
+    }
 }

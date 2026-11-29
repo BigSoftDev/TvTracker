@@ -1,0 +1,66 @@
+<form class="show-form" (ngSubmit)="onSave()">
+
+  <div class="left">
+    <img
+      [src]="'https://artworks.thetvdb.com' + userShow.show.imgLink"
+      [alt]="userShow.show.name"
+    >
+  </div>
+
+  <div class="right">
+
+    <h1>{{ userShow.show.name }}</h1>
+
+    <div class="field">
+      <label>Favorite</label>
+
+      <button
+        type="button"
+        class="favorite"
+        [class.active]="userShow.favorite"
+        (click)="userShow.favorite = !userShow.favorite"
+      >
+        {{ userShow.favorite ? '★' : '☆' }}
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="rating">Rating</label>
+
+      <input
+        id="rating"
+        type="number"
+        min="0"
+        max="10"
+        step="1"
+        [(ngModel)]="userShow.rating"
+        name="rating"
+      >
+    </div>
+
+    <div class="field">
+      <label for="status">Status</label>
+
+      <select
+        id="status"
+        [(ngModel)]="userShow.status"
+        name="status"
+      >
+        @for (status of statuses; track status) {
+          <option [ngValue]="status">
+            {{ status }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <button
+      type="submit"
+      class="save-button"
+    >
+      Save
+    </button>
+
+  </div>
+
+</form>

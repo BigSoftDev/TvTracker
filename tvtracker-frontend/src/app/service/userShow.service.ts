@@ -14,6 +14,7 @@ export interface User {
 })
 export class UserShowService {
 
+
   private apiUrl = 'http://localhost:8080/api/user-shows';
     constructor(private http: HttpClient) {}
 
@@ -37,5 +38,11 @@ export class UserShowService {
         });
     } 
 
+    public getUserShow(userId: number, showId: number) {
+        return this.http.get<UserShowDto>(`${this.apiUrl}/user-show/${userId}/${showId}`);
+    }
 
+      updateUserShow(userShow: UserShowDto, userId: number) {
+    return this.http.put(`${this.apiUrl}/user-show/${userId}`, userShow);
+  }
 }
