@@ -14,6 +14,10 @@ export class UserShowFormComponent {
 
   @Input({ required: true })
   userShow!: UserShowDto;
+
+  @Input()
+  unwatchedEpisodeCount = 0;
+
   statuses = Object.values(ShowStatus);
 
   @Output()

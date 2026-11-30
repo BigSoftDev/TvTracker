@@ -1,4 +1,16 @@
-<div class="tile">
+<div
+  class="tile"
+  [class.clickable]="clickable()"
+  [attr.role]="clickable() ? 'link' : null"
+  [attr.tabindex]="clickable() ? 0 : null"
+  (click)="openShow()"
+  (keydown.enter)="openShow()"
+  (keydown.space)="openShow(); $event.preventDefault()">
+  @if (episodeCount() !== null) {
+    <span class="episode-count" aria-label="Unwatched episodes">
+      {{ episodeCount() }}
+    </span>
+  }
   <img
     [src]="fullLink()"
     [alt]="userShow()?.show?.name || ''"

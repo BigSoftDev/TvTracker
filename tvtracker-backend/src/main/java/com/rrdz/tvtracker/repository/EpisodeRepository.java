@@ -49,4 +49,23 @@ public interface EpisodeRepository extends JpaRepository<Episode, Long> {
             @Param("showId") Long showId,
             @Param("userId") Long userId
     );
+
+    @Query("""
+        SELECT new com.rrdz.tvtracker.dto.UserEpisodeDto(e, false)
+        FROM Episode e
+        JOIN UserShow us ON us.show = e.show
+        LEFT JOIN WatchedEpisode we
+            ON we.episodeId = e.id
+            AND we.userId = :userId
+        WHERE us.user.id = :userId
+            AND we.id IS NULL
+            AND e.seasonNumber <> 0
+            AND e.airDate IS NOT NULL
+            AND e.airDate <= :today
+        ORDER BY e.show.name, e.seasonNumber, e.episodeNumber
+    """)
+    List<UserEpisodeDto> findUnwatchedEpisodesForUser(
+            @Param("userId") Long userId,
+            @Param("today") LocalDate today
+    );
 }

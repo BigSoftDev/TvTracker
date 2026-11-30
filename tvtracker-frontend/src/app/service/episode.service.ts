@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { ShowEpisodes } from '../models/showEpisodes';
 import { UserEpisodeDto } from '../models/userEpisodeDto';
 
 @Injectable({
@@ -23,6 +24,12 @@ export class EpisodeService {
         }
       }
     );
+  }
+
+  getUnwatchedEpisodes(userId: number): Observable<ShowEpisodes[]> {
+    return this.http.get<ShowEpisodes[]>(`${this.baseUrl}/unwatched`, {
+      params: { userId }
+    });
   }
 
   markWatched(

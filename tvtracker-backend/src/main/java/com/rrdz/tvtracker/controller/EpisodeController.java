@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.rrdz.tvtracker.dto.UserEpisodeDto;
+import com.rrdz.tvtracker.dto.ShowEpisodesDto;
 import com.rrdz.tvtracker.service.EpisodeService;
 
 @RestController
@@ -31,6 +32,12 @@ public class EpisodeController {
 
         List<UserEpisodeDto> episodes = episodeService.getEpisodesByShowAndUser(showId, userId);
         return episodes;
+    }
+
+    @GetMapping("/unwatched")
+    public List<ShowEpisodesDto> getUnwatchedEpisodesForUser(
+            @RequestParam Long userId) {
+        return episodeService.getUnwatchedEpisodesForUser(userId);
     }
 
     @PostMapping("/{episodeId}/watched")
