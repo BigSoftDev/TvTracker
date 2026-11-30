@@ -1,10 +1,15 @@
 <form class="show-form" (ngSubmit)="onSave()">
 
   <div class="left">
-    <img
-      [src]="'https://artworks.thetvdb.com' + userShow.show.imgLink"
-      [alt]="userShow.show.name"
-    >
+    <div class="poster">
+      <img
+        [src]="'https://artworks.thetvdb.com' + userShow.show.imgLink"
+        [alt]="userShow.show.name"
+      >
+      <span class="unwatched-badge" aria-label="Unwatched aired episodes">
+        {{ unwatchedEpisodeCount }}
+      </span>
+    </div>
   </div>
 
   <div class="right">

@@ -1,4 +1,4 @@
-import { Component, computed, inject, Input, input, OnInit } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Show } from '../../models/show';
 import { MatButtonModule } from '@angular/material/button';
 import { UserService } from '../../service/user.service';
@@ -20,6 +20,9 @@ export class ShowTileComponent {
 
   userShow = input<UserShowDto | null>(null);
   actions = input<ShowAction[]>([]);
+  episodeCount = input<number | null>(null);
+  clickable = input(false);
+  showSelected = output<number>();
 
   fullLink = computed(() => {
 
@@ -31,5 +34,12 @@ export class ShowTileComponent {
 
     return `${base}${currentShow.imgLink.startsWith('/') ? '' : '/'}${currentShow.imgLink}`;
   });
+
+  openShow(): void {
+    const showId = this.userShow()?.show?.id;
+    if (this.clickable() && showId) {
+      this.showSelected.emit(showId);
+    }
+  }
 
 }

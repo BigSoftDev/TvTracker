@@ -1,4 +1,5 @@
 .tile{
+  position: relative;
   background-color: #f0f0f0;
   border: 1px solid #ccc;
   padding: 1vw; /* Use viewport units for padding as well */
@@ -8,4 +9,29 @@
 
 .tile img{
   width: 100%;
+}
+
+.tile.clickable {
+  cursor: pointer;
+}
+
+.tile.clickable:focus-visible {
+  outline: 3px solid #1976d2;
+  outline-offset: 2px;
+}
+
+.episode-count {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background-color: #1976d2;
+  color: #fff;
+  font-weight: 700;
+  box-sizing: border-box;
 }

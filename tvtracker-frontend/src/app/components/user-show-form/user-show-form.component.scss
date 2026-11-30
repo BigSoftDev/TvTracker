@@ -14,12 +14,33 @@
   align-items: flex-start;
 }
 
-.left img {
+.poster {
+  position: relative;
   width: 100%;
   max-width: 400px;
+}
+
+.left img {
+  width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
   border-radius: 8px;
+}
+
+.unwatched-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background-color: #1976d2;
+  color: #fff;
+  font-weight: 700;
+  box-sizing: border-box;
 }
 
 .right {
@@ -81,6 +102,10 @@
   }
 
   .left img {
+    max-width: 250px;
+  }
+
+  .poster {
     max-width: 250px;
   }
 

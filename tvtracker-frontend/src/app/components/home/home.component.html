@@ -1,3 +1,15 @@
-<p>
-  home works!
-</p>
+<section class="unwatched-shows">
+  <h2>Unwatched Episodes</h2>
+  <div class="show-grid">
+    @for (showWithEpisodes of showsWithUnwatchedEpisodes(); track showWithEpisodes.show.id) {
+      <show-tile
+        [userShow]="{ show: showWithEpisodes.show }"
+        [episodeCount]="showWithEpisodes.episodes.length"
+        [clickable]="true"
+        (showSelected)="goToShowDetails($event)">
+      </show-tile>
+    } @empty {
+      <p>No unwatched episodes available.</p>
+    }
+  </div>
+</section>

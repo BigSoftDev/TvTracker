@@ -1,6 +1,7 @@
 @if (show) {
   <user-show-form
     [userShow]="show"
+    [unwatchedEpisodeCount]="getUnwatchedEpisodeCount()"
     (save)="saveUserShow($event)"
   ></user-show-form>
 }

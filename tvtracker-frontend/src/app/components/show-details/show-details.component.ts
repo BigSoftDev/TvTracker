@@ -100,9 +100,30 @@ private route = inject(ActivatedRoute);
   }
 
   isEpisodeWatched(episode: UserEpisodeDto): boolean {
-    debugger;
     return episode.watched;
   }
+
+  getUnwatchedEpisodeCount(): number {
+    const today = this.getTodayDateString();
+
+    return Array.from(this.episodes.values())
+      .flat()
+      .filter(({ episode, watched }) =>
+        !watched
+        && episode.seasonNumber !== 0
+        && !!episode.airDate
+        && episode.airDate <= today
+      ).length;
+  }
+
+  private getTodayDateString(): string {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
    markEpisodeAsWatched(episode: UserEpisodeDto, isWatched: boolean):void {
     if(!isWatched){
       this.episodeService.markUnwatched(episode.episode.id, this.userService.currentUser()!.id).subscribe(() => {
@@ -136,4 +157,3 @@ private route = inject(ActivatedRoute);
     });
   }
 }
-
