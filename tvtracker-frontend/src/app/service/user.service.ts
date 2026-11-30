@@ -11,7 +11,7 @@ export interface User {
 })
 export class UserService {
 
-  private apiUrl = 'http://localhost:8080/api/auth';
+  private apiUrl = '/api/auth';
   private storageKey = 'tvtracker_user';
 
   currentUser = signal<User | null>(this.loadUser());

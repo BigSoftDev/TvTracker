@@ -8,7 +8,7 @@ import { Show } from '../models/show';
 })
 export class TvdbService {
 
-  private baseUrl = 'http://localhost:8080/api/util';
+  private baseUrl = '/api/util';
 
   constructor(private http: HttpClient) {}
 

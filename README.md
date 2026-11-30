@@ -114,7 +114,28 @@ npm install
 npm start
 ```
 
-Open `http://localhost:4200`. To create a production build:
+Open `http://localhost:4200` on the laptop. The `npm start` script binds the
+Angular development server to the laptop's network interfaces and proxies
+`/api` requests to the backend. To access it from a phone on the same private
+Wi-Fi, open `http://<laptop-private-IP>:4200` on the phone and allow inbound
+TCP port `4200` in Windows Defender Firewall for the Private profile and local
+subnet only. The backend and database do not need to be exposed to the LAN.
+
+To add the restricted firewall rule, run this in an elevated PowerShell window:
+
+```powershell
+New-NetFirewallRule -DisplayName "TvTracker Angular Dev Server (Private LAN)" `
+  -Direction Inbound -Action Allow -Protocol TCP -LocalPort 4200 `
+  -Profile Private -RemoteAddress LocalSubnet
+```
+
+Remove this rule when LAN access is no longer needed:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "TvTracker Angular Dev Server (Private LAN)"
+```
+
+To create a production build:
 
 ```powershell
 npm run build
