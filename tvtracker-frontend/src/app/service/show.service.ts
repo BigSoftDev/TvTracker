@@ -19,7 +19,7 @@ export interface PageResponse<T> {
 })
 export class ShowService {
 
-  private baseUrl = 'http://localhost:8080/api/shows';
+  private baseUrl = '/api/shows';
 
   constructor(private http: HttpClient) {}
 

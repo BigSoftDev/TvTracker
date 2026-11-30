@@ -10,7 +10,7 @@ import { UserEpisodeDto } from '../models/userEpisodeDto';
 export class EpisodeService {
 
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:8080/api/episodes';
+  private baseUrl = '/api/episodes';
 
   getEpisodesByShow(
     showId: number,

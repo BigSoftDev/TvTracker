@@ -15,7 +15,7 @@ export interface User {
 export class UserShowService {
 
 
-  private apiUrl = 'http://localhost:8080/api/user-shows';
+  private apiUrl = '/api/user-shows';
     constructor(private http: HttpClient) {}
 
     public followShow(userId: number, showId: number): Observable<UserShow> {
