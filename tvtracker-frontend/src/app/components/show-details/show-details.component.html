@@ -5,19 +5,41 @@
     (save)="saveUserShow($event)"
   ></user-show-form>
 }
+@if (actionMessage) {
+  <p
+    class="action-message"
+    [class.error]="actionMessageIsError"
+    [attr.role]="actionMessageIsError ? 'alert' : 'status'"
+    aria-live="polite">
+    {{ actionMessage }}
+  </p>
+}
 @for (entry of episodes | keyvalue: reverseNumericOrder; track entry.key) {
-  <div>
-    <h3>
-      Season {{ entry.key }}
+  <section class="season">
+    <div class="season-header">
       <button
         type="button"
+        class="season-toggle"
+        [attr.aria-expanded]="openSeason === entry.key"
+        [attr.aria-controls]="'season-episodes-' + entry.key"
+        (click)="toggleSeason(entry.key)">
+        <span class="season-chevron" aria-hidden="true">{{ openSeason === entry.key ? '−' : '+' }}</span>
+        Season {{ entry.key }}
+      </button>
+      <button
+        type="button"
+        class="mark-season-button"
         (click)="markSeasonAsWatched(Number(entry.key), entry.value)">
         Mark season watched
       </button>
-    </h3>
-    <episode-index
-      [dtos]="entry.value"
-      [actions]="actions">
-    </episode-index>
-  </div>
+    </div>
+    @if (openSeason === entry.key) {
+      <div [id]="'season-episodes-' + entry.key" class="season-content">
+        <episode-index
+          [dtos]="entry.value"
+          [actions]="actions">
+        </episode-index>
+      </div>
+    }
+  </section>
 }

@@ -2,3 +2,70 @@
     height: 500px;
     width: auto;
 }
+
+.action-message {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  background-color: #e8f5e9;
+  color: #1b5e20;
+}
+
+.action-message.error {
+  background-color: #ffebee;
+  color: #b71c1c;
+}
+
+.season {
+  margin: 0 1rem 0.75rem;
+  border: 1px solid #d6d6d6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.season-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background-color: #f5f5f5;
+}
+
+.season-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.season-chevron {
+  width: 1rem;
+  text-align: center;
+}
+
+.mark-season-button {
+  flex-shrink: 0;
+}
+
+.season-content {
+  padding: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .season-header {
+    align-items: flex-start;
+  }
+
+  .mark-season-button {
+    min-height: 44px;
+  }
+}

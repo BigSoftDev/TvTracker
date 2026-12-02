@@ -2,7 +2,7 @@
   width: 100%;
   min-height: 500px;
   display: grid;
-  grid-template-columns: 35% 65%;
+  grid-template-columns: 35% minmax(0, 1fr);
   box-sizing: border-box;
   gap: 2rem;
   padding: 2rem;
@@ -99,6 +99,9 @@
 @media (max-width: 700px) {
   .show-form {
     grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 0.5rem;
+    padding: 1rem;
   }
 
   .left img {

@@ -31,6 +31,7 @@ private route = inject(ActivatedRoute);
   private userShowService = inject(UserShowService);
 
   episodes: Map<number, UserEpisodeDto[]> = new Map();
+  openSeason: number | null = null;
   actions: EpisodeAction[] = [
     {
       label: 'Mark as Watched',
@@ -48,9 +49,11 @@ private route = inject(ActivatedRoute);
   ];
   show: UserShowDto | undefined;
   fullLink : string | null = null;
+  actionMessage = '';
+  actionMessageIsError = false;
   Number = Number;
     reverseNumericOrder = (a: { key: number }, b: { key: number }): number => {
-    return b.key - a.key; // Descending order
+      return b.key - a.key;
   };
 
   ngOnInit() {
@@ -80,6 +83,8 @@ private route = inject(ActivatedRoute);
 
   return map;
 }, new Map<number, UserEpisodeDto[]>());
+        const seasons = Array.from(this.episodes.keys());
+        this.openSeason = seasons.length ? Math.max(...seasons) : null;
         const show = episodes[0].episode.show;
         const userShowDto: UserShowDto = {
           show: show || null
@@ -91,6 +96,10 @@ private route = inject(ActivatedRoute);
         console.error('Error loading episodes:', error);
       }
     });
+  }
+
+  toggleSeason(seasonNumber: number): void {
+    this.openSeason = this.openSeason === seasonNumber ? null : seasonNumber;
   }
 
   saveUserShow(userShow: UserShowDto): void {
@@ -124,16 +133,31 @@ private route = inject(ActivatedRoute);
     return `${year}-${month}-${day}`;
   }
 
-   markEpisodeAsWatched(episode: UserEpisodeDto, isWatched: boolean):void {
-    if(!isWatched){
-      this.episodeService.markUnwatched(episode.episode.id, this.userService.currentUser()!.id).subscribe(() => {
-        episode.watched = isWatched;
-      });
-    } else {
-      this.episodeService.markWatched(episode.episode.id, this.userService.currentUser()!.id).subscribe(() => {
-        episode.watched = isWatched;
-      });
+  markEpisodeAsWatched(episode: UserEpisodeDto, isWatched: boolean): void {
+    const user = this.userService.currentUser();
+    if (!user) {
+      this.showActionError('Select a user before changing watched status.');
+      return;
     }
+
+    this.actionMessage = '';
+    const request = isWatched
+      ? this.episodeService.markWatched(episode.episode.id, user.id)
+      : this.episodeService.markUnwatched(episode.episode.id, user.id);
+
+    request.subscribe({
+      next: () => {
+        episode.watched = isWatched;
+        this.actionMessageIsError = false;
+        this.actionMessage = isWatched
+          ? 'Episode marked as watched.'
+          : 'Episode marked as unwatched.';
+      },
+      error: error => {
+        console.error('Error updating episode watched status:', error);
+        this.showActionError('Could not update episode watched status. Please try again.');
+      }
+    });
   }
 
   markSeasonAsWatched(seasonNumber: number, seasonEpisodes: UserEpisodeDto[]): void {
@@ -141,19 +165,28 @@ private route = inject(ActivatedRoute);
     const showId = this.show?.show.id;
 
     if (!user || !showId) {
-      console.error('Cannot mark season watched without a selected user and show.');
+      this.showActionError('Could not mark the season watched. Select a user and show, then try again.');
       return;
     }
 
+    this.actionMessage = '';
     this.episodeService.markSeasonWatched(showId, seasonNumber, user.id).subscribe({
       next: () => {
         seasonEpisodes.forEach(episode => {
           episode.watched = true;
         });
+        this.actionMessageIsError = false;
+        this.actionMessage = `Season ${seasonNumber} marked as watched.`;
       },
       error: error => {
         console.error(`Error marking season ${seasonNumber} as watched:`, error);
+        this.showActionError(`Could not mark season ${seasonNumber} as watched. Please try again.`);
       }
     });
+  }
+
+  private showActionError(message: string): void {
+    this.actionMessageIsError = true;
+    this.actionMessage = message;
   }
 }

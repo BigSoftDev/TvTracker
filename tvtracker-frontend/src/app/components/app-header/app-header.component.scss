@@ -4,3 +4,25 @@
   z-index: 1000;
   display: block;
 }
+
+@media (max-width: 600px) {
+  .app-header {
+    min-height: 56px;
+    height: auto;
+    padding: 0 0.5rem;
+  }
+
+  .app-name {
+    font-size: 1rem;
+  }
+
+  .main-menu button {
+    min-width: 0;
+    padding: 0 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .toolbar-spacer {
+    flex: 1 1 0;
+  }
+}

@@ -1,8 +1,20 @@
-.container{
+.container {
   display: grid;
-  width: 100vw;
-  /* Use repeat() to define 5 columns with a fractional unit (1fr) */
-  grid-template-columns: repeat(5, 1fr);
-  /* Use the gap property with viewport units for scalable spacing */
-  gap: 1.5vw;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
 }
