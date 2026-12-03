@@ -9,9 +9,13 @@ import java.util.Optional;
 import java.util.List;
 
 import com.rrdz.tvtracker.dto.UserShowDto;
+import com.rrdz.tvtracker.entity.Show;
 import com.rrdz.tvtracker.entity.UserShow;
 
 public interface UserShowRepository extends JpaRepository<UserShow, Long> {
+
+    @Query("SELECT DISTINCT us.show FROM UserShow us ORDER BY us.show.id")
+    List<Show> findDistinctShowsFollowedByAnyUser();
 
     Optional<UserShow> findByUserIdAndShowId(Long userId, Long showId);
 

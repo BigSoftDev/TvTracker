@@ -1,7 +1,118 @@
-/* You can add global styles to this file, and also import other style files */
+@use 'sass:map';
+@use '@angular/material' as mat;
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+@include mat.core();
+
+$tvtracker-primary-palette: map.merge(
+  mat.$violet-palette,
+  (
+    secondary: (
+      0: #000000,
+      10: #1b1b1f,
+      20: #303034,
+      25: #3b3b3f,
+      30: #46464a,
+      35: #525256,
+      40: #5e5e62,
+      50: #77777a,
+      60: #919094,
+      70: #ababaf,
+      80: #c7c6ca,
+      90: #e3e2e6,
+      95: #f2f0f4,
+      98: #faf8fc,
+      99: #fdfbff,
+      100: #ffffff,
+    )
+  )
+);
+
+$tvtracker-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: $tvtracker-primary-palette,
+    tertiary: mat.$violet-palette,
+  ),
+  density: (scale: 0),
+));
+
+html {
+  @include mat.all-component-themes($tvtracker-theme);
+}
+
+:root {
+  --tvtracker-primary: #7d00fa;
+  --tvtracker-primary-container: #ecdcff;
+  --tvtracker-on-primary: #ffffff;
+  --tvtracker-secondary: #5e5e62;
+  --tvtracker-secondary-hover: #c7c6ca;
+  --tvtracker-secondary-container: #e3e2e6;
+  --tvtracker-surface: #fef7ff;
+  --tvtracker-surface-container: #f5eff4;
+  --tvtracker-on-surface: #1d1b1e;
+  --tvtracker-outline: #77777a;
+  --tvtracker-success-container: #e8f5e9;
+  --tvtracker-on-success-container: #1b5e20;
+  --tvtracker-error-container: #ffebee;
+  --tvtracker-on-error-container: #b71c1c;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--tvtracker-on-surface);
+  background: var(--tvtracker-surface);
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+button:not(.mat-mdc-button-base) {
+  box-sizing: border-box;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--tvtracker-secondary-container);
+  border-radius: 999px;
+  color: var(--tvtracker-on-surface);
+  background: var(--tvtracker-secondary-container);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:not(.mat-mdc-button-base):hover:not(:disabled) {
+  background: var(--tvtracker-secondary-hover);
+}
+
+button:not(.mat-mdc-button-base):focus-visible {
+  outline: 2px solid var(--tvtracker-primary);
+  outline-offset: 2px;
+}
+
+button:not(.mat-mdc-button-base):disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-main-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1440px;
+  flex: 1;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
 
 @media (pointer: coarse) {
   button,

@@ -1,6 +1,6 @@
 .tile{
-  background-color: #f0f0f0;
-  border: 1px solid #ccc;
+  background-color: var(--tvtracker-surface-container);
+  border: 1px solid var(--tvtracker-secondary-container);
   padding: 1vw; /* Use viewport units for padding as well */
   text-align: center;
   box-sizing: border-box;

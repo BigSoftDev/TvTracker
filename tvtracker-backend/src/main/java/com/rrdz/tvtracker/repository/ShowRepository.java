@@ -28,13 +28,34 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
         ON us.show = s
         AND us.user.id = :userId
     WHERE LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%'))
+        AND (
+            :englishOnly = false
+            OR (
+                LENGTH(s.name) > 0
+                AND LOCATE(
+                    UPPER(SUBSTRING(s.name, 1, 1)),
+                    'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+                ) > 0
+            )
+        )
 """, countQuery = """
     SELECT COUNT(s)
     FROM Show s
     WHERE LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%'))
+        AND (
+            :englishOnly = false
+            OR (
+                LENGTH(s.name) > 0
+                AND LOCATE(
+                    UPPER(SUBSTRING(s.name, 1, 1)),
+                    'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+                ) > 0
+            )
+        )
 """)
     Page<UserShowDto> findAllShowsForUser(
             @Param("userId") Long userId,
             @Param("search") String search,
+            @Param("englishOnly") boolean englishOnly,
             Pageable pageable);
 }

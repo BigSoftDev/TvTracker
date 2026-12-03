@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { ShowService } from '../../service/show.service';
+import { ShowService, ShowSort } from '../../service/show.service';
 import { ShowIndexComponent } from '../show-index/show-index.component';
 import { UserService } from '../../service/user.service';
 import { UserShowService } from '../../service/userShow.service';
@@ -8,11 +8,22 @@ import { combineLatest, of, switchMap } from 'rxjs';
 import { ShowAction } from '../../models/showAction';
 import { UserShowDto } from '../../models/userShowDto';
 import { FormsModule } from '@angular/forms';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'new-shows',
   standalone: true,
-  imports: [FormsModule, ShowIndexComponent],
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatFormFieldModule,
+    MatInputModule,
+    ShowIndexComponent
+  ],
   templateUrl: './new-shows.component.html',
   styleUrl: './new-shows.component.scss'
 })
@@ -25,8 +36,15 @@ export class NewShowsComponent {
   user = this.userService.currentUser;
 
   userShows = signal<UserShowDto[]>([]);
-  query = signal({ page: 0, search: '' });
+  query = signal({
+    page: 0,
+    search: '',
+    englishOnly: true,
+    sortBy: 'score' as ShowSort
+  });
   searchText = '';
+  englishOnly = true;
+  sortBy: ShowSort = 'score';
   pageSize = 20;
   totalPages = signal(0);
   totalElements = signal(0);
@@ -56,7 +74,9 @@ export class NewShowsComponent {
                 user.id,
                 query.page,
                 this.pageSize,
-                query.search
+                query.search,
+                query.englishOnly,
+                query.sortBy
               )
             : of({
                 content: [],
@@ -79,8 +99,15 @@ export class NewShowsComponent {
   searchShows() {
     this.query.update(() => ({
       page: 0,
-      search: this.searchText.trim()
+      search: this.searchText.trim(),
+      englishOnly: this.englishOnly,
+      sortBy: this.sortBy
     }));
+  }
+
+  setEnglishOnly(englishOnly: boolean) {
+    this.englishOnly = englishOnly;
+    this.searchShows();
   }
 
   previousPage() {

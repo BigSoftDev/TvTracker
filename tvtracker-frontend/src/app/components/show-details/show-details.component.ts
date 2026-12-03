@@ -84,7 +84,7 @@ private route = inject(ActivatedRoute);
   return map;
 }, new Map<number, UserEpisodeDto[]>());
         const seasons = Array.from(this.episodes.keys());
-        this.openSeason = seasons.length ? Math.max(...seasons) : null;
+        this.initOpenSeason();
         const show = episodes[0].episode.show;
         const userShowDto: UserShowDto = {
           show: show || null
@@ -103,9 +103,40 @@ private route = inject(ActivatedRoute);
   }
 
   saveUserShow(userShow: UserShowDto): void {
-    this.userShowService.updateUserShow(userShow, this.userService.currentUser()!.id).subscribe(() => {
-      this.show = userShow;
+    const user = this.userService.currentUser();
+    if (!user) {
+      this.showActionError('Select a user before saving show details.');
+      return;
+    }
+
+    this.actionMessage = '';
+    this.userShowService.updateUserShow(userShow, user.id).subscribe({
+      next: () => {
+        this.show = userShow;
+        this.actionMessageIsError = false;
+        this.actionMessage = 'Show details saved successfully.';
+      },
+      error: error => {
+        console.error('Error saving show details:', error);
+        this.showActionError('Could not save show details. Please try again.');
+      }
     });
+  }
+
+  initOpenSeason(): void {
+    let maxSeason = Math.max(...Array.from(this.episodes.keys()));
+    for (const season of this.episodes.keys()) {
+        const seasonEpisodes = this.episodes.get(season) || [];
+        if (seasonEpisodes.some(episode => !episode.watched)) {
+          if (season < maxSeason && season > 0) {
+          maxSeason = season;
+          break;
+          }
+        }
+      }
+    if(this.openSeason != maxSeason){
+    this.openSeason = maxSeason;
+    }
   }
 
   isEpisodeWatched(episode: UserEpisodeDto): boolean {
@@ -177,6 +208,7 @@ private route = inject(ActivatedRoute);
         });
         this.actionMessageIsError = false;
         this.actionMessage = `Season ${seasonNumber} marked as watched.`;
+        this.initOpenSeason();
       },
       error: error => {
         console.error(`Error marking season ${seasonNumber} as watched:`, error);

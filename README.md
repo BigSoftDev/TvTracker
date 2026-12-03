@@ -104,6 +104,12 @@ The REST API runs at `http://localhost:8080`. To run backend tests:
 Some integration tests may require the configured PostgreSQL database to be
 running.
 
+The backend also synchronizes episodes for shows followed by any user once per
+day at 3:00 AM in the server's local time zone. It fetches all TVDB pages,
+inserts episodes that are not in the database, and fills blank episode details
+without overwriting saved values. Shows without a TVDB ID are skipped and
+logged.
+
 ### 4. Build and run the frontend
 
 In a separate terminal:
@@ -158,10 +164,13 @@ The backend base URL is `http://localhost:8080`.
 | TVDB import | `/api/util/top-shows`, `/api/util/all-shows` | Import show data from TheTVDB |
 
 Show catalog pagination uses Spring Data's zero-based `page` and `size`
-parameters. For example:
+parameters. The user-specific show search also accepts `englishOnly` (defaults
+to `true`) and `sortBy` (`name` or `score`, defaults to `score`). English-only
+search includes names beginning with an ASCII letter or digit. Name sorting is
+ascending; score sorting is descending, with unscored shows last. For example:
 
 ```text
-GET /api/shows/allShowsByUser/1?search=office&page=0&size=20
+GET /api/shows/allShowsByUser/1?search=office&page=0&size=20&englishOnly=true&sortBy=score
 ```
 
 ## Development notes

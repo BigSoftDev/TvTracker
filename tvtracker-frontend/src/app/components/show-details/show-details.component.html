@@ -5,15 +5,15 @@
     (save)="saveUserShow($event)"
   ></user-show-form>
 }
-@if (actionMessage) {
-  <p
-    class="action-message"
-    [class.error]="actionMessageIsError"
-    [attr.role]="actionMessageIsError ? 'alert' : 'status'"
-    aria-live="polite">
-    {{ actionMessage }}
-  </p>
-}
+<p
+  class="action-message"
+  [class.error]="actionMessageIsError"
+  [class.empty]="!actionMessage"
+  [attr.role]="actionMessage ? (actionMessageIsError ? 'alert' : 'status') : null"
+  [attr.aria-hidden]="!actionMessage"
+  aria-live="polite">
+  {{ actionMessage }}
+</p>
 @for (entry of episodes | keyvalue: reverseNumericOrder; track entry.key) {
   <section class="season">
     <div class="season-header">

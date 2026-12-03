@@ -2,6 +2,8 @@ package com.rrdz.tvtracker.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import java.net.URI;
 
 import com.rrdz.tvtracker.entity.Episode;
 import com.rrdz.tvtracker.entity.Show;
@@ -12,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.dao.DataAccessException;
+import org.springframework.web.client.RestClientException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,6 +33,7 @@ public class TvdbService {
     private static final Logger logger = LoggerFactory.getLogger(TvdbService.class);
 
     private record EpisodeNumber(Integer season, Integer episode) {}
+    private record EpisodeSyncCounts(int added, int updated) {}
 
     private final ShowRepository showRepository;
     private final EpisodeRepository episodeRepository;
@@ -189,90 +194,243 @@ public List<Episode> fetchEpisodesForShow(Long showId) {
     }
 
     String token = getTvdbToken(apiKey);
+    syncEpisodesForShow(show, token, new RestTemplate());
+    return episodeRepository.findByShow(show);
+}
 
+public void syncEpisodesForShows(List<Show> shows) {
+    if (shows.isEmpty()) {
+        logger.info("Skipping daily TVDB episode sync because no shows are followed");
+        return;
+    }
+
+    String token = getTvdbToken(apiKey);
     RestTemplate restTemplate = new RestTemplate();
+
+    for (Show show : shows) {
+        if (show.getTvdbId() == null) {
+            logger.warn("Skipping episode sync for show {} ({}) because it has no TVDB ID",
+                    show.getId(), show.getName());
+            continue;
+        }
+
+        try {
+            EpisodeSyncCounts counts = syncEpisodesForShow(show, token, restTemplate);
+            logger.info("TVDB episode sync for show {} ({}): added {}, filled missing details for {}",
+                    show.getId(), show.getName(), counts.added(), counts.updated());
+        } catch (RestClientException | DataAccessException | IllegalArgumentException | IllegalStateException exception) {
+            logger.error("TVDB episode sync failed for show {} ({})",
+                    show.getId(), show.getName(), exception);
+        }
+    }
+}
+
+private EpisodeSyncCounts syncEpisodesForShow(
+        Show show,
+        String token,
+        RestTemplate restTemplate) {
+    List<Episode> tvdbEpisodes = fetchTvdbEpisodes(show, token, restTemplate);
+    Map<EpisodeNumber, Episode> existingByNumber = new HashMap<>();
+    for (Episode episode : episodeRepository.findByShow(show)) {
+        existingByNumber.putIfAbsent(
+                new EpisodeNumber(episode.getSeasonNumber(), episode.getEpisodeNumber()),
+                episode);
+    }
+
+    List<Episode> episodesToSave = new ArrayList<>();
+    int added = 0;
+    int updated = 0;
+    LocalDateTime createdAt = LocalDateTime.now();
+
+    for (Episode tvdbEpisode : tvdbEpisodes) {
+        EpisodeNumber number = new EpisodeNumber(
+                tvdbEpisode.getSeasonNumber(),
+                tvdbEpisode.getEpisodeNumber());
+        Episode existing = existingByNumber.get(number);
+
+        if (existing == null) {
+            tvdbEpisode.setCreatedAt(createdAt);
+            episodesToSave.add(tvdbEpisode);
+            existingByNumber.put(number, tvdbEpisode);
+            added++;
+        } else if (fillMissingEpisodeDetails(existing, tvdbEpisode)) {
+            episodesToSave.add(existing);
+            updated++;
+        }
+    }
+
+    if (!episodesToSave.isEmpty()) {
+        episodeRepository.saveAll(episodesToSave);
+    }
+    return new EpisodeSyncCounts(added, updated);
+}
+
+private List<Episode> fetchTvdbEpisodes(
+        Show show,
+        String token,
+        RestTemplate restTemplate) {
+    if (show.getTvdbId() == null) {
+        throw new IllegalStateException("Show has no TVDB ID");
+    }
 
     HttpHeaders headers = new HttpHeaders();
     headers.setBearerAuth(token);
     headers.setContentType(MediaType.APPLICATION_JSON);
-
     HttpEntity<Void> entity = new HttpEntity<>(headers);
 
     String url = "https://api4.thetvdb.com/v4/series/"
             + show.getTvdbId()
             + "/episodes/official?page=0";
-
-    ResponseEntity<Map> response = restTemplate.exchange(
-            url,
-            HttpMethod.GET,
-            entity,
-            Map.class
-    );
-
-    Map<String, Object> responseData =
-            (Map<String, Object>) response.getBody().get("data");
-
-    List<Map<String, Object>> data =
-            (List<Map<String, Object>>) responseData.get("episodes");
-
-    List<Episode> episodes = new ArrayList<>();
+    Set<String> visitedPages = new HashSet<>();
     Set<EpisodeNumber> episodeNumbers = new HashSet<>();
+    List<Episode> episodes = new ArrayList<>();
 
-    for (Map<String, Object> item : data) {
-        Object seasonObj = item.get("seasonNumber");
-        Object numberObj = item.get("number");
-        Integer seasonNumber = seasonObj != null
-                ? ((Number) seasonObj).intValue()
-                : 0;
-        Integer episodeNumber = numberObj != null
-                ? ((Number) numberObj).intValue()
-                : 0;
-
-        if (!episodeNumbers.add(new EpisodeNumber(seasonNumber, episodeNumber))) {
-            logger.warn("Skipping duplicate TVDB episode for show {}, season {}, episode {}",
-                    showId, seasonNumber, episodeNumber);
-            continue;
+    while (url != null) {
+        if (!visitedPages.add(url)) {
+            throw new IllegalStateException("TVDB episode pagination repeated a page URL");
         }
 
-        Episode episode = new Episode();
+        ResponseEntity<Map> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                entity,
+                Map.class);
+        Map<?, ?> responseBody = response.getBody();
+        if (responseBody == null) {
+            throw new IllegalStateException("TVDB returned an empty episode response");
+        }
 
-        Object nameObj = item.get("name");
-        Object airDate = item.get("aired");
-        Object descriptionObj = item.get("overview");
-        Object imageObj = item.get("image");
+        Object dataObject = responseBody.get("data");
+        if (!(dataObject instanceof Map<?, ?> responseData)) {
+            throw new IllegalStateException("TVDB episode response did not contain data");
+        }
 
+        Object episodesObject = responseData.get("episodes");
+        if (!(episodesObject instanceof List<?> records)) {
+            throw new IllegalStateException("TVDB episode response did not contain an episodes list");
+        }
 
-        episode.setName(
-                nameObj != null ? nameObj.toString() : null
-        );
+        for (Object record : records) {
+            if (!(record instanceof Map<?, ?> item)) {
+                throw new IllegalStateException("TVDB returned an invalid episode record");
+            }
 
-        episode.setSeasonNumber(seasonNumber);
-        episode.setEpisodeNumber(episodeNumber);
+            Integer seasonNumber = toInteger(item.get("seasonNumber"));
+            if (seasonNumber == null) {
+                seasonNumber = 0;
+            }
+            Integer episodeNumber = toInteger(item.get("number"));
+            if (episodeNumber == null) {
+                logger.warn("Skipping TVDB episode for show {} with missing or invalid episode number",
+                        show.getId());
+                continue;
+            }
 
-        episode.setAirDate(
-                airDate != null ? LocalDate.parse(airDate.toString()) : null
-        );
+            EpisodeNumber number = new EpisodeNumber(seasonNumber, episodeNumber);
+            if (!episodeNumbers.add(number)) {
+                logger.warn("Skipping duplicate TVDB episode for show {}, season {}, episode {}",
+                        show.getId(), seasonNumber, episodeNumber);
+                continue;
+            }
 
-        episode.setDescription(
-                descriptionObj != null ? descriptionObj.toString() : null
-        );
+            Episode episode = new Episode();
+            episode.setShow(show);
+            episode.setSeasonNumber(seasonNumber);
+            episode.setEpisodeNumber(episodeNumber);
+            episode.setName(toStringValue(item.get("name")));
+            episode.setAirDate(parseAirDate(
+                    item.get("aired"),
+                    show.getId(),
+                    seasonNumber,
+                    episodeNumber));
+            episode.setDescription(toStringValue(item.get("overview")));
+            episode.setImgLink(toStringValue(item.get("image")));
+            episodes.add(episode);
+        }
 
-        episode.setImgLink(
-                imageObj != null ? imageObj.toString() : null
-        );
+        Object linksObject = responseBody.get("links");
+        if (linksObject == null) {
+            linksObject = responseData.get("links");
+        }
+        if (!(linksObject instanceof Map<?, ?> links)) {
+            throw new IllegalStateException("TVDB episode response did not contain pagination links");
+        }
 
-        episode.setCreatedAt(LocalDateTime.now());
-
-        episode.setShow(show);
-
-        episodes.add(episode);
+        Object nextPage = links.get("next");
+        if (nextPage == null || nextPage.toString().isBlank()) {
+            url = null;
+        } else {
+            URI nextUri = URI.create(url).resolve(nextPage.toString());
+            if (!"https".equalsIgnoreCase(nextUri.getScheme())
+                    || !"api4.thetvdb.com".equalsIgnoreCase(nextUri.getHost())) {
+                throw new IllegalStateException("TVDB returned an unexpected episode pagination URL");
+            }
+            url = nextUri.toString();
+        }
     }
-
-    episodeRepository.saveAll(episodes);
 
     return episodes;
 }
 
+private boolean fillMissingEpisodeDetails(Episode existing, Episode fromTvdb) {
+    boolean updated = false;
+    if (isMissing(existing.getName()) && !isMissing(fromTvdb.getName())) {
+        existing.setName(fromTvdb.getName());
+        updated = true;
+    }
+    if (existing.getAirDate() == null && fromTvdb.getAirDate() != null) {
+        existing.setAirDate(fromTvdb.getAirDate());
+        updated = true;
+    }
+    if (isMissing(existing.getDescription()) && !isMissing(fromTvdb.getDescription())) {
+        existing.setDescription(fromTvdb.getDescription());
+        updated = true;
+    }
+    if (isMissing(existing.getImgLink()) && !isMissing(fromTvdb.getImgLink())) {
+        existing.setImgLink(fromTvdb.getImgLink());
+        updated = true;
+    }
+    return updated;
+}
+
+private boolean isMissing(String value) {
+    return value == null || value.isBlank();
+}
+
+private Integer toInteger(Object value) {
+    if (value instanceof Number number) {
+        return number.intValue();
+    }
+    if (value instanceof String text) {
+        try {
+            return Integer.valueOf(text);
+        } catch (NumberFormatException exception) {
+            return null;
+        }
+    }
+    return null;
+}
+
+private String toStringValue(Object value) {
+    return value == null ? null : value.toString();
+}
+
+private LocalDate parseAirDate(
+        Object value,
+        Long showId,
+        Integer seasonNumber,
+        Integer episodeNumber) {
+    if (value == null || value.toString().isBlank()) {
+        return null;
+    }
+    try {
+        return LocalDate.parse(value.toString());
+    } catch (DateTimeParseException exception) {
+        logger.warn("Ignoring invalid TVDB air date for show {}, season {}, episode {}: {}",
+                showId, seasonNumber, episodeNumber, value);
+        return null;
+    }
+}
 
 
     // token method from step 2

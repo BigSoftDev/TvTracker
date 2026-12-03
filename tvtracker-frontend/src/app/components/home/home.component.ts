@@ -32,7 +32,7 @@ export class HomeComponent {
         )
       )
       .subscribe({
-        next: shows => { debugger; this.showsWithUnwatchedEpisodes.set(shows); },
+        next: shows => { this.showsWithUnwatchedEpisodes.set(shows); },
         error: error => {
           console.error('Error loading unwatched episodes:', error);
           this.showsWithUnwatchedEpisodes.set([]);

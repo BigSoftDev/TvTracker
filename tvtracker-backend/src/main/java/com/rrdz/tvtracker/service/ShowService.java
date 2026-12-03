@@ -26,9 +26,14 @@ public class ShowService {
     public Page<UserShowDto> getAllShowsForUser(
             Long userId,
             String search,
+            boolean englishOnly,
             Pageable pageable) {
         String normalizedSearch = search == null ? "" : search.trim();
-        return showRepository.findAllShowsForUser(userId, normalizedSearch, pageable);
+        return showRepository.findAllShowsForUser(
+                userId,
+                normalizedSearch,
+                englishOnly,
+                pageable);
     }
     
 }

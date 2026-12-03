@@ -4,21 +4,29 @@
 }
 
 .action-message {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 3.5rem;
   margin: 0 1rem 1rem;
   padding: 0.75rem 1rem;
   border-radius: 4px;
-  background-color: #e8f5e9;
-  color: #1b5e20;
+  background-color: var(--tvtracker-success-container);
+  color: var(--tvtracker-on-success-container);
+}
+
+.action-message.empty {
+  visibility: hidden;
 }
 
 .action-message.error {
-  background-color: #ffebee;
-  color: #b71c1c;
+  background-color: var(--tvtracker-error-container);
+  color: var(--tvtracker-on-error-container);
 }
 
 .season {
   margin: 0 1rem 0.75rem;
-  border: 1px solid #d6d6d6;
+  border: 1px solid var(--tvtracker-secondary-container);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -29,7 +37,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
-  background-color: #f5f5f5;
+  background-color: var(--tvtracker-surface-container);
 }
 
 .season-toggle {
@@ -61,6 +69,10 @@
 }
 
 @media (max-width: 480px) {
+  .action-message {
+    min-height: 6rem;
+  }
+
   .season-header {
     align-items: flex-start;
   }

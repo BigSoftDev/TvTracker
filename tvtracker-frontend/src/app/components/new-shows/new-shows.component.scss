@@ -1,15 +1,46 @@
 .show-search {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.show-search input {
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.search-row mat-form-field {
   min-width: 0;
   flex: 1;
-  padding: 0.6rem;
-  font-size: 1rem;
+}
+
+.filters-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.filter-group {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-group > span {
+  color: var(--tvtracker-secondary);
+  font-weight: 600;
+}
+
+.filter-group mat-button-toggle-group {
+  display: flex;
+  width: 100%;
+}
+
+.filter-group mat-button-toggle {
+  flex: 1;
 }
 
 .pagination {
@@ -21,16 +52,12 @@
 }
 
 @media (max-width: 600px) {
-  .show-search {
-    flex-wrap: wrap;
+  .search-row {
+    align-items: stretch;
   }
 
-  .show-search label {
-    flex-basis: 100%;
-  }
-
-  .show-search input {
-    flex-basis: 10rem;
+  .filters-row {
+    grid-template-columns: 1fr;
   }
 
   .pagination {

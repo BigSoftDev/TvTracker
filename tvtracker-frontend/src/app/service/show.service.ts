@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { Show } from '../models/show';
 import { UserShowDto } from '../models/userShowDto';
 
+export type ShowSort = 'name' | 'score';
+
 export interface PageResponse<T> {
   content: T[];
   totalElements: number;
@@ -31,11 +33,13 @@ export class ShowService {
     userId: number,
     page = 0,
     size = 20,
-    search = ''
+    search = '',
+    englishOnly = true,
+    sortBy: ShowSort = 'score'
   ): Observable<PageResponse<UserShowDto>> {
     return this.http.get<PageResponse<UserShowDto>>(
       `${this.baseUrl}/allShowsByUser/${userId}`,
-      { params: { page, size, search } }
+      { params: { page, size, search, englishOnly, sortBy } }
     );
   }
 }

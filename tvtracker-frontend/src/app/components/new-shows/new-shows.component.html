@@ -1,13 +1,42 @@
 <h2>All Shows</h2>
 <form class="show-search" (ngSubmit)="searchShows()">
-  <label for="show-search-input">Search shows</label>
-  <input
-    id="show-search-input"
-    type="search"
-    name="search"
-    [(ngModel)]="searchText"
-    placeholder="Enter a show name">
-  <button type="submit">Search</button>
+  <div class="search-row">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search shows</mat-label>
+      <input
+        matInput
+        id="show-search-input"
+        type="search"
+        name="search"
+        [(ngModel)]="searchText"
+        placeholder="Enter a show name">
+    </mat-form-field>
+    <button mat-flat-button type="submit">Search</button>
+  </div>
+  <div class="filters-row">
+    <div class="filter-group">
+      <span>Show titles</span>
+      <mat-button-toggle-group
+        name="englishOnly"
+        aria-label="Show titles"
+        [(ngModel)]="englishOnly"
+        (ngModelChange)="searchShows()">
+        <mat-button-toggle [value]="true">English letters or numbers</mat-button-toggle>
+        <mat-button-toggle [value]="false">All titles</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+    <div class="filter-group">
+      <span>Sort by</span>
+      <mat-button-toggle-group
+        name="sortBy"
+        aria-label="Sort shows by"
+        [(ngModel)]="sortBy"
+        (ngModelChange)="searchShows()">
+        <mat-button-toggle value="name">Name</mat-button-toggle>
+        <mat-button-toggle value="score">Score</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+  </div>
 </form>
 <show-index
 [dtos]="userShows()"

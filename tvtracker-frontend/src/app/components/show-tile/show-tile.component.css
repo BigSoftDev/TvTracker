@@ -1,7 +1,7 @@
 .tile{
   position: relative;
-  background-color: #f0f0f0;
-  border: 1px solid #ccc;
+  background-color: var(--tvtracker-surface-container);
+  border: 1px solid var(--tvtracker-secondary-container);
   padding: 1vw; /* Use viewport units for padding as well */
   text-align: center;
   box-sizing: border-box;
@@ -16,7 +16,7 @@
 }
 
 .tile.clickable:focus-visible {
-  outline: 3px solid #1976d2;
+  outline: 3px solid var(--tvtracker-primary);
   outline-offset: 2px;
 }
 
@@ -30,8 +30,8 @@
   height: 2rem;
   padding: 0 0.4rem;
   border-radius: 999px;
-  background-color: #1976d2;
-  color: #fff;
+  background-color: var(--tvtracker-primary);
+  color: var(--tvtracker-on-primary);
   font-weight: 700;
   box-sizing: border-box;
 }

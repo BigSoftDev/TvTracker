@@ -5,11 +5,15 @@
   display: block;
 }
 
+.app-header {
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
 @media (max-width: 600px) {
   .app-header {
     min-height: 56px;
     height: auto;
-    padding: 0 0.5rem;
+    padding: 0 1rem;
   }
 
   .app-name {
