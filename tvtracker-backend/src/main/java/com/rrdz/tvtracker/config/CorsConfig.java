@@ -17,6 +17,8 @@ public class CorsConfig {
                         .allowedOriginPatterns(
                                 "http://localhost:4200",
                                 "http://127.0.0.1:4200",
+                                "http://robspc.tailf1e1a0.ts.net:4200",
+                                "https://robspc.tailf1e1a0.ts.net",
                                 "http://10.*.*.*:4200",
                                 "http://192.168.*.*:4200",
                                 "http://172.16.*.*:4200",

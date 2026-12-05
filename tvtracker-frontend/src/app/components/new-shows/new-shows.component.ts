@@ -113,12 +113,14 @@ export class NewShowsComponent {
   previousPage() {
     if (this.query().page > 0) {
       this.query.update(query => ({ ...query, page: query.page - 1 }));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
   nextPage() {
     if (this.query().page + 1 < this.totalPages()) {
       this.query.update(query => ({ ...query, page: query.page + 1 }));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
