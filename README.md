@@ -33,8 +33,8 @@ TvTracker/
 │       ├── model/        # Shared backend enums and domain types
 │       ├── repository/   # Spring Data persistence and queries
 │       └── service/      # Business logic and TheTVDB integration
-├── docker-compose.yml    # Local PostgreSQL service
-└── drop_create.sql       # Development schema recreation script
+├── docker-compose.yml    # Local PostgreSQL, backend, and frontend services
+└── reset_database.sql    # Destructive development database reset script
 ```
 
 ### Main application flows
@@ -73,10 +73,16 @@ name `tvtracker`. The local Compose configuration supplies matching development
 database settings. If using another PostgreSQL instance, configure the
 `spring.datasource.*` properties accordingly.
 
-The backend uses Hibernate schema validation (`ddl-auto=validate`), so the
-database schema must already exist and match the JPA entities. `drop_create.sql`
-recreates the schema and deletes existing data; use it only when intentionally
-resetting a development database.
+Flyway applies versioned schema migrations from
+`tvtracker-backend/src/main/resources/db/migration` when the backend starts.
+Hibernate schema validation (`ddl-auto=validate`) then checks that the database
+matches the JPA entities. The development-only `reset_database.sql` script
+drops the public schema and all its data; after running it, restart the backend
+so Flyway can recreate the schema. Use it only when intentionally resetting a
+development database. A non-empty schema without Flyway history is baselined at
+version 1, then Flyway applies later migrations to bring it forward without
+discarding rows. Unknown or incompatible schemas may still need a deliberate
+upgrade plan.
 
 ### 2. Configure TheTVDB access
 
@@ -103,6 +109,46 @@ The REST API runs at `http://localhost:8080`. To run backend tests:
 
 Some integration tests may require the configured PostgreSQL database to be
 running.
+
+### Run the backend in Docker
+
+The full-stack command below builds and starts the backend alongside Postgres
+and Angular. The backend is reachable by other Compose services at
+`http://backend:8080`; its port is not published to the host. Compose waits for
+PostgreSQL to be healthy before starting the backend. Set `TVDB_API_KEY` in
+the shell before starting Compose to use TVDB import features; the backend can
+start without it.
+
+The Docker image builds the backend with the Maven Wrapper and runs it on Java
+17. For local development without Docker, the regular Maven commands above
+remain available.
+
+### Run the Angular dev server in Docker
+
+From a fresh clone, run this from the repository root to build and start all
+three services:
+
+```powershell
+docker compose up --build
+```
+
+Open `http://localhost:4200`. The frontend runs Angular's dev server in a
+container, bind-mounts the frontend source for live reload, and proxies `/api`
+to the backend service. Compose waits for Postgres and the backend health checks
+before starting dependent services. Postgres is pinned to version 18.6 and
+stores its data in the `tvtracker-data` named volume. Flyway creates the schema
+on the first backend startup; no seed data is included.
+
+The Compose defaults and `.env.example` are for local development only. You
+can optionally copy `.env.example` to `.env` to override the database
+credentials, published database/frontend ports, or TVDB API key. Keep `.env`
+private; it is ignored by Git. The app can start without a TVDB key, but TVDB
+import features need one. The host ports bind to loopback and this Angular
+dev-server setup is not intended to be exposed directly to the internet.
+
+Stop the services with `docker compose down`; the named database volume is
+preserved. `docker compose down -v` deletes the database volume. The
+development-only `reset_database.sql` also deletes database contents.
 
 The backend also synchronizes episodes for shows followed by any user once per
 day at 3:00 AM in the server's local time zone. It fetches all TVDB pages,
@@ -151,7 +197,8 @@ The generated frontend files are written to `tvtracker-frontend/dist/`.
 
 ## API overview
 
-The backend base URL is `http://localhost:8080`.
+The backend base URL is `http://localhost:8080` when run directly on the host;
+inside Compose, other services reach it at `http://backend:8080`.
 
 | Area | Endpoint | Purpose |
 |---|---|---|

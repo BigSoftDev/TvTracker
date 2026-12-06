@@ -36,7 +36,7 @@ public class UserShow {
     private Integer rating;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20)
     private ShowStatus status = ShowStatus.QUEUED;
 
     public UserShow() {

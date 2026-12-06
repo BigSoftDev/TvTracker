@@ -41,6 +41,13 @@ yarn-debug.log*
 yarn-error.log*
 
 # =========================
+# LOCAL CONTAINER SETTINGS
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
 # BUILD OUTPUTS
 # =========================
 *.class

@@ -39,7 +39,7 @@ public class Episode {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @Column (name = "description")
+    @Column(name = "description", columnDefinition = "text")
     private String description;
 
     @Column (name = "img_link")

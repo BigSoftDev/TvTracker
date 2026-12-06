@@ -1,0 +1,8 @@
+ALTER TABLE users
+    ALTER COLUMN username TYPE VARCHAR(255);
+
+ALTER TABLE episodes
+    ALTER COLUMN description TYPE TEXT;
+
+ALTER TABLE user_shows
+    ALTER COLUMN status TYPE VARCHAR(20);
